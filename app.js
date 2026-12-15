@@ -73,7 +73,7 @@ form.addEventListener('submit', async (e) => {
   $('resultado').hidden = true;
   $('carregando').hidden = false;
   botao.disabled = true;
-  botao.textContent = 'Auditando…';
+  botao.textContent = 'Testando…';
   const timer = mostrarCarregando();
 
   try {
@@ -93,7 +93,7 @@ form.addEventListener('submit', async (e) => {
     clearInterval(timer);
     $('carregando').hidden = true;
     botao.disabled = false;
-    botao.textContent = 'Auditar';
+    botao.textContent = 'Testar';
   }
 });
 

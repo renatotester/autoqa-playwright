@@ -21,14 +21,23 @@ test.describe('API /api/auditar', () => {
     });
   }
 
-  test('audita um site real e devolve verificações e prints', async ({ request }) => {
+  test('audita um site real: resultado primeiro, prints depois (NDJSON)', async ({ request }) => {
     const r = await request.post('/api/auditar', { data: { url: 'playwright.dev' }, timeout: 60_000 });
     expect(r.status()).toBe(200);
-    const d = await r.json();
+    expect(r.headers()['content-type']).toContain('application/x-ndjson');
+    const linhas = (await r.text()).trim().split('\n').map((l) => JSON.parse(l));
+    expect(linhas.map((l) => l.tipo)).toEqual(['resultado', 'prints']);
+
+    const d = linhas[0].dados;
     expect(d.urlFinal).toContain('playwright.dev');
     expect(d.verificacoes).toHaveLength(d.total);
     expect(d.aprovadas).toBeGreaterThan(0);
-    expect(d.prints.desktop).toMatch(/^data:image\/jpeg;base64,/);
-    expect(d.prints.celular).toMatch(/^data:image\/jpeg;base64,/);
+    expect(d.tecnico.cabecalhosSeguranca).toHaveLength(6);
+    expect(d.tecnico.recursosPorTipo.length).toBeGreaterThan(0);
+    expect(d.tecnico.navegacao.ttfbMs).not.toBeNull();
+
+    const p = linhas[1].dados;
+    expect(p.desktop).toMatch(/^data:image\/jpeg;base64,/);
+    expect(p.celular).toMatch(/^data:image\/jpeg;base64,/);
   });
 });

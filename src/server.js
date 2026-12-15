@@ -86,7 +86,9 @@ function enfileirar(tarefa) {
   return execucao;
 }
 
-async function executarAuditoria(url) {
+// Envia o resultado assim que a auditoria termina (aoResultado) e só depois tira os prints,
+// que são a parte mais lenta (principalmente em páginas 3D, já que o servidor não tem GPU).
+async function executarAuditoria(url, aoResultado) {
   const browser = await obterNavegador();
   const contexto = await browser.newContext({
     viewport: { width: 1280, height: 800 },
@@ -108,16 +110,19 @@ async function executarAuditoria(url) {
 
   const page = await contexto.newPage();
   try {
-    const resultado = await auditarPagina(page, url);
-    const desktop = await page.screenshot({ type: 'jpeg', quality: 60 });
-    await page.setViewportSize({ width: 390, height: 844 });
-    await page.waitForTimeout(500);
-    const celular = await page.screenshot({ type: 'jpeg', quality: 60 });
-    resultado.prints = {
-      desktop: `data:image/jpeg;base64,${desktop.toString('base64')}`,
-      celular: `data:image/jpeg;base64,${celular.toString('base64')}`,
-    };
-    return resultado;
+    aoResultado(await auditarPagina(page, url));
+
+    const opcoes = { type: 'jpeg', quality: 55, animations: 'disabled', timeout: 15_000 };
+    const prints = {};
+    try {
+      prints.desktop = `data:image/jpeg;base64,${(await page.screenshot(opcoes)).toString('base64')}`;
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForTimeout(300);
+      prints.celular = `data:image/jpeg;base64,${(await page.screenshot(opcoes)).toString('base64')}`;
+    } catch (erro) {
+      console.error('Falha no print:', url, String(erro.message).split('\n')[0]);
+    }
+    return prints;
   } finally {
     await contexto.close().catch(() => {});
   }
@@ -151,16 +156,32 @@ app.post('/api/auditar', async (req, res) => {
   if (!dentroDoLimite(req.ip)) return res.status(429).json({ erro: 'Muitas auditorias seguidas. Espere alguns minutos e tente de novo.' });
   if (naFila >= MAX_FILA) return res.status(503).json({ erro: 'O servidor está ocupado com outras auditorias. Tente de novo em instantes.' });
 
+  // Resposta em NDJSON: uma linha com o resultado e, depois, uma linha com os prints.
+  let iniciou = false;
+  const enviar = (tipo, dados) => {
+    if (!iniciou) {
+      res.status(200).set({ 'Content-Type': 'application/x-ndjson; charset=utf-8', 'Cache-Control': 'no-cache', 'X-Accel-Buffering': 'no' });
+      iniciou = true;
+    }
+    res.write(`${JSON.stringify({ tipo, dados })}\n`);
+  };
+
   try {
-    res.json(await enfileirar(() => executarAuditoria(url)));
+    const prints = await enfileirar(() => executarAuditoria(url, (resultado) => enviar('resultado', resultado)));
+    enviar('prints', prints);
+    res.end();
   } catch (erro) {
     const msg = String(erro.message || erro);
+    console.error('Falha na auditoria:', url, msg.split('\n')[0]);
+    if (iniciou) {
+      enviar('prints', {});
+      return res.end();
+    }
     const amigavel = msg.includes('Timeout') ? 'O site demorou mais de 30 segundos para carregar.'
       : msg.includes('ERR_NAME_NOT_RESOLVED') ? 'Esse endereço não existe (o domínio não foi encontrado).'
       : msg.includes('ERR_BLOCKED_BY_CLIENT') ? 'O site redirecionou para um endereço que não é público, e a auditoria foi bloqueada.'
       : msg.includes('ERR_CONNECTION') || msg.includes('ERR_CERT') ? 'Não foi possível conectar ao site (conexão recusada ou certificado inválido).'
       : 'Não foi possível auditar esse site.';
-    console.error('Falha na auditoria:', url, msg.split('\n')[0]);
     res.status(422).json({ erro: amigavel });
   }
 });

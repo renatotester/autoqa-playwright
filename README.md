@@ -6,6 +6,13 @@ Auditoria de sites pela web: você digita um endereço e um **Chromium real, con
 
 > O servidor roda no plano gratuito do Render, que "dorme" sem uso. Na primeira auditoria depois de um tempo parado, ele leva até 1 minuto para acordar.
 
+## Dois relatórios
+
+- **Resumo**, para qualquer pessoa: placar de 13 verificações em verde/vermelho, as principais medidas e os prints.
+- **Relatório técnico**, para programadores: tempos de navegação (DNS, TCP, TLS, TTFB, download, DOMContentLoaded, FCP, load), protocolo, cabeçalhos da resposta, redirecionamentos, 6 cabeçalhos de segurança (HSTS, CSP, X-Content-Type-Options, X-Frame-Options, Referrer-Policy, Permissions-Policy), recursos por tipo, os 8 arquivos mais pesados, domínios de terceiros, DOM, console e o JSON completo para baixar ou copiar.
+
+O resultado chega primeiro e os prints logo depois: a API responde em NDJSON (uma linha com o resultado, outra com os prints), então a tela não espera a parte mais lenta.
+
 ## O que é verificado
 
 | Métrica | Verificações (13) |
@@ -16,7 +23,7 @@ Auditoria de sites pela web: você digita um endereço e um **Chromium real, con
 
 ```
 web/            página (HTML, CSS, JS puro), publicada no GitHub Pages
-src/server.js   API Express: POST /api/auditar, GET /api/saude
+src/server.js   API Express: POST /api/auditar (NDJSON), GET /api/saude
 src/auditar.js  motor da auditoria com Playwright (o mesmo usado nos testes)
 tests/          testes automatizados com Playwright Test
 Dockerfile      imagem oficial do Playwright, para o deploy no Render

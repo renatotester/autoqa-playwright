@@ -1,32 +1,55 @@
 # AutoQA Playwright
 
-Auditoria automática de páginas web com [Playwright](https://playwright.dev).
+Auditoria de sites pela web: você digita um endereço e um **Chromium real, controlado pelo Playwright**, abre a página, mede o carregamento, procura erros e confere SEO e acessibilidade. O resultado aparece na tela, com prints do computador e do celular.
 
-**[▶ Ver o último relatório de testes](https://renatotester.github.io/autoqa-playwright/)**: resultado de cada teste, prints, vídeo e trace passo a passo.
+**[▶ Abrir o AutoQA e auditar um site](https://renatotester.github.io/autoqa-playwright/)**
 
-## O que os testes verificam
+> O servidor roda no plano gratuito do Render, que "dorme" sem uso. Na primeira auditoria depois de um tempo parado, ele leva até 1 minuto para acordar.
 
-| Teste | O que confere |
+## O que é verificado
+
+| Métrica | Verificações (13) |
 |---|---|
-| `tests/auditoria.spec.js` | Abre a página e registra o status HTTP, o título, o tempo de carregamento, os erros de JavaScript e as requisições com falha (4xx/5xx). Anexa ao relatório o JSON da auditoria e um print da página inteira. Falha se a página responder com erro ou tiver erro de JavaScript. |
-| `tests/titulo.spec.js` | Confere o título de uma página (exemplo de asserção simples). |
+| Status HTTP, tempo de carregamento, primeira pintura (FCP), número de requisições, tamanho total, erros de JavaScript, erros no console, requisições com falha | Responde sem erro · HTTPS · carrega em menos de 5 s · sem erros de JS · sem requisições com falha · título · meta description · meta viewport · `<html lang>` · exatamente um `h1` · imagens com `alt` · links com texto acessível · campos de formulário com rótulo |
 
-Para auditar outras páginas, acrescente o endereço na lista `PAGINAS` de `tests/auditoria.spec.js`.
+## Arquitetura
 
-## Como rodar
+```
+web/            página (HTML, CSS, JS puro), publicada no GitHub Pages
+src/server.js   API Express: POST /api/auditar, GET /api/saude
+src/auditar.js  motor da auditoria com Playwright (o mesmo usado nos testes)
+tests/          testes automatizados com Playwright Test
+Dockerfile      imagem oficial do Playwright, para o deploy no Render
+render.yaml     blueprint do Render
+```
 
-Requer Node.js 18 ou mais novo.
+**Segurança do servidor:** só audita sites públicos. Endereços locais e de rede interna (`localhost`, `127.0.0.1`, `192.168.x.x`, `169.254.169.254`…) são bloqueados, inclusive em redirecionamentos e em qualquer requisição feita pela página (proteção contra SSRF). Também tem limite de auditorias por IP, fila de uma auditoria por vez e tempo limite de 30 segundos.
+
+## Testes automatizados
 
 ```bash
 npm install
 npx playwright install chromium
-npm test              # roda os testes sem abrir o navegador
-npm run test:headed   # roda vendo o navegador
-npm run report        # abre o relatório HTML
+npm test          # 11 testes: motor, API e o site de ponta a ponta
+npm run report    # relatório HTML
 ```
 
-O relatório HTML fica em `playwright-report/` e o JSON de cada auditoria em `reports/`.
+| Arquivo | O que testa |
+|---|---|
+| `tests/auditoria.spec.js` | O motor de auditoria em sites reais (status, erros de JS, título) |
+| `tests/api.spec.js` | A API: validação, bloqueio de endereços internos e uma auditoria completa |
+| `tests/site.spec.js` | Ponta a ponta: o visitante digita um endereço e vê o resultado; erro amigável para domínio inexistente |
+
+O `playwright.config.js` sobe o servidor sozinho antes dos testes (`webServer`).
+
+## Rodar localmente
+
+```bash
+npm install
+npx playwright install chromium
+npm start         # http://localhost:3000
+```
 
 ## Tecnologias
 
-JavaScript · Node.js · Playwright Test · relatório HTML com screenshots, vídeo e trace
+Playwright · Node.js · Express · JavaScript · HTML · CSS · Docker · Render · GitHub Pages

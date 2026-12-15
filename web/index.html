@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AutoQA · Auditoria de sites com Playwright</title>
+  <meta name="description" content="Digite o endereço de um site e veja uma auditoria automática feita com Playwright num navegador real: desempenho, erros, SEO e acessibilidade.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <p class="selo">Playwright · Node.js · Chromium real</p>
+    <h1>AutoQA</h1>
+    <p class="sub">Digite o endereço de um site. Um navegador de verdade abre a página, mede o carregamento, procura erros e confere SEO e acessibilidade.</p>
+
+    <form id="form" class="busca" novalidate>
+      <label for="url" class="sr-only">Endereço do site</label>
+      <input id="url" type="text" inputmode="url" autocomplete="url" placeholder="www.seusite.com.br" required>
+      <button id="botao" type="submit">Auditar</button>
+    </form>
+    <p class="exemplos">Experimente:
+      <button type="button" class="chip" data-url="https://renatotester.github.io/CARFUT2050/">meu jogo CARFUT2050</button>
+      <button type="button" class="chip" data-url="https://www.wikipedia.org">wikipedia.org</button>
+      <button type="button" class="chip" data-url="https://playwright.dev">playwright.dev</button>
+    </p>
+    <p id="servidor" class="servidor" role="status"></p>
+  </header>
+
+  <main>
+    <section id="carregando" class="carregando" hidden aria-live="polite">
+      <div class="spinner" aria-hidden="true"></div>
+      <ol id="passos"></ol>
+    </section>
+
+    <p id="erro" class="erro" role="alert" hidden></p>
+
+    <section id="resultado" hidden aria-labelledby="res-titulo">
+      <div class="topo">
+        <div class="nota" id="nota" role="img"></div>
+        <div>
+          <h2 id="res-titulo"></h2>
+          <p id="res-url" class="res-url"></p>
+          <p id="res-data" class="res-data"></p>
+        </div>
+      </div>
+
+      <div class="metricas" id="metricas"></div>
+
+      <h3>Verificações</h3>
+      <ul class="checks" id="checks"></ul>
+
+      <div id="problemas"></div>
+
+      <h3>Como a página apareceu</h3>
+      <div class="prints">
+        <figure><img id="print-desktop" alt="Print da página no computador"><figcaption>Computador (1280 × 800)</figcaption></figure>
+        <figure class="cel"><img id="print-celular" alt="Print da página no celular"><figcaption>Celular (390 × 844)</figcaption></figure>
+      </div>
+
+      <details class="json">
+        <summary>Ver o resultado em JSON</summary>
+        <pre id="json"></pre>
+      </details>
+    </section>
+
+    <section class="sobre" aria-labelledby="sobre-titulo">
+      <h2 id="sobre-titulo">Como funciona</h2>
+      <ol>
+        <li>A página envia o endereço para um servidor Node.js.</li>
+        <li>O servidor abre o site no <strong>Chromium com Playwright</strong>, registra erros de JavaScript, requisições com falha, tempo de carregamento e tamanho da página.</li>
+        <li>Lê o HTML final e confere 13 pontos de qualidade, SEO e acessibilidade, e tira prints no tamanho de computador e de celular.</li>
+      </ol>
+      <p>O mesmo motor de auditoria roda nos testes automatizados do projeto (<code>npm test</code>).
+        <a href="https://github.com/renatotester/autoqa-playwright">Ver o código no GitHub</a>.</p>
+    </section>
+  </main>
+
+  <footer>Feito por Renato · <a href="https://github.com/renatotester">github.com/renatotester</a></footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

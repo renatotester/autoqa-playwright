@@ -1,0 +1,10 @@
+# Blueprint do Render: cria o servidor do AutoQA a partir deste repositório.
+services:
+  - type: web
+    name: autoqa-playwright
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/saude
+    envVars:
+      - key: ORIGENS_PERMITIDAS
+        value: https://renatotester.github.io

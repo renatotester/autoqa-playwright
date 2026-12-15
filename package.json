@@ -1,17 +1,26 @@
 {
   "name": "autoqa-playwright",
-  "version": "1.0.0",
-  "description": "Auditoria automática de páginas web com Playwright: título, tempo de carregamento, erros de JavaScript e requisições com falha, com relatório HTML, prints, vídeo e trace.",
+  "version": "2.0.0",
+  "description": "Auditoria de sites pela web com Playwright: o visitante digita um endereço e um Chromium real mede carregamento, erros, SEO e acessibilidade.",
+  "main": "src/server.js",
   "scripts": {
+    "start": "node src/server.js",
     "test": "playwright test",
     "test:headed": "playwright test --headed",
     "report": "playwright show-report"
   },
-  "keywords": ["playwright", "qa", "testes-automatizados", "e2e", "auditoria"],
+  "keywords": ["playwright", "qa", "testes-automatizados", "e2e", "auditoria", "acessibilidade", "seo"],
   "author": "Renato",
   "license": "ISC",
   "type": "commonjs",
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "playwright": "1.65.2"
+  },
   "devDependencies": {
-    "@playwright/test": "^1.65.2"
+    "@playwright/test": "1.65.2"
   }
 }

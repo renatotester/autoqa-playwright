@@ -3,20 +3,20 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AutoQA · Auditoria de sites com Playwright</title>
+  <title>Teste seu site · AutoQA com Playwright</title>
   <meta name="description" content="Digite o endereço de um site e veja uma auditoria automática feita com Playwright num navegador real: desempenho, erros, SEO e acessibilidade.">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <header>
-    <p class="selo">Playwright · Node.js · Chromium real</p>
-    <h1>AutoQA</h1>
-    <p class="sub">Digite o endereço de um site. Um navegador de verdade abre a página, mede o carregamento, procura erros e confere SEO e acessibilidade.</p>
+    <h1>Teste seu site</h1>
+    <p class="sub">Digite o endereço e veja em segundos se ele carrega rápido, tem erros e segue boas práticas de SEO e acessibilidade.</p>
+    <p class="selo">AutoQA · Playwright · Chromium real</p>
 
     <form id="form" class="busca" novalidate>
       <label for="url" class="sr-only">Endereço do site</label>
       <input id="url" type="text" inputmode="url" autocomplete="url" placeholder="www.seusite.com.br" required>
-      <button id="botao" type="submit">Auditar</button>
+      <button id="botao" type="submit">Testar</button>
     </form>
     <p class="exemplos">Experimente:
       <button type="button" class="chip" data-url="https://renatotester.github.io/CARFUT2050/">meu jogo CARFUT2050</button>

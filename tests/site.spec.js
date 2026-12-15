@@ -3,11 +3,11 @@ const { test, expect } = require('@playwright/test');
 
 test('o visitante audita um site pela página', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'AutoQA' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Teste seu site' })).toBeVisible();
   await expect(page.locator('#servidor')).toContainText('Servidor pronto');
 
   await page.getByLabel('Endereço do site').fill('playwright.dev');
-  await page.getByRole('button', { name: 'Auditar' }).click();
+  await page.getByRole('button', { name: 'Testar' }).click();
 
   await expect(page.locator('#resultado')).toBeVisible({ timeout: 60_000 });
   await expect(page.locator('#res-url')).toContainText('playwright.dev');
@@ -18,6 +18,6 @@ test('o visitante audita um site pela página', async ({ page }) => {
 test('mostra erro amigável para domínio inexistente', async ({ page }) => {
   await page.goto('/');
   await page.getByLabel('Endereço do site').fill('dominio-que-nao-existe-123456.com.br');
-  await page.getByRole('button', { name: 'Auditar' }).click();
+  await page.getByRole('button', { name: 'Testar' }).click();
   await expect(page.getByRole('alert')).toContainText('não existe', { timeout: 30_000 });
 });

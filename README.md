@@ -1,8 +1,8 @@
-# AutoQA Playwright
+# Teste seu site · AutoQA Playwright
 
 Auditoria de sites pela web: você digita um endereço e um **Chromium real, controlado pelo Playwright**, abre a página, mede o carregamento, procura erros e confere SEO e acessibilidade. O resultado aparece na tela, com prints do computador e do celular.
 
-**[▶ Abrir o AutoQA e auditar um site](https://renatotester.github.io/autoqa-playwright/)**
+**[▶ Teste seu site](https://renatotester.github.io/autoqa-playwright/)**
 
 > O servidor roda no plano gratuito do Render, que "dorme" sem uso. Na primeira auditoria depois de um tempo parado, ele leva até 1 minuto para acordar.
 
